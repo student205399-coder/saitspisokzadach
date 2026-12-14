@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Список задач</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252528;--accent:#ff6848;--line:#e9e7e2;--muted:#69696e}
+body{margin:0;color:var(--ink);font:16px "Segoe UI",Arial,sans-serif;background:radial-gradient(#dedcd5 0.8px,transparent 1px) 0 0/19px 19px,#faf9f5}
+main{width:min(710px,92%);margin:clamp(38px,10vh,108px) auto 100px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 12px 24px}
+time,button,form,nav,li,label,footer,#toast{display:flex;align-items:center}
+time{font-size:15px;gap:8px;font-weight:600;color:#56555a}
+time svg{color:#e95537}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1{font-size:clamp(32px,6.8vw,52px);letter-spacing:-.05em;line-height:1.14;margin:9px 0 0}
+#sun{width:20%;max-width:123px;transform:rotate(9deg);stroke-width:3}
+section{background:white;border:1px solid #e4e1da;border-radius:26px;box-shadow:0 14px 40px #4536230c,0 3px 6px #45362306;padding:28px 30px 0}
+form{gap:10px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer;justify-content:center;gap:7px;font-size:15px;font-weight:600;padding:0;transition:.16s}
+input[type=text]{min-width:0;flex:1;background:#faf9f7;border:1px solid #dfded9;border-radius:13px;padding:0 17px;height:53px}
+input::placeholder{color:#77777c}
+:focus-visible{outline:3px solid #ef8e6e;outline-offset:3px}
+form button{height:53px;background:var(--accent);border-radius:13px;padding:0 21px;color:#261811}
+form button:hover{background:#ff8064}
+button:active{transform:translateY(1px)}
+nav{gap:26px;border-bottom:1px solid var(--line);margin-top:15px}
+nav button{height:51px;color:var(--muted);position:relative;font-size:14px}
+nav button:hover,nav [aria-pressed=true]{color:var(--ink)}
+nav [aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;height:3px;left:0;right:0;border-radius:3px;background:var(--accent)}
+#count{background:#ffede7;color:#a23a22;border-radius:20px;padding:2px 7px;font-size:12px}
+ul{list-style:none;padding:0;margin:0}
+li{gap:8px;padding:10px 0}
+li+li{border-top:1px solid var(--line)}
+label{cursor:pointer;gap:14px;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45;padding:9px 0}
+input[type=checkbox]{appearance:none;flex:none;width:23px;height:23px;border:2px solid #c5c4c0;border-radius:8px;margin:0;cursor:pointer;display:grid;place-items:center}
+input[type=checkbox]:hover{border-color:var(--accent)}
+input:checked{background:var(--accent);border-color:var(--accent)}
+input:checked:after{content:"";width:5px;height:11px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+input:checked+span{color:#77777a;text-decoration:line-through}
+li button{width:40px;height:40px;border-radius:10px;color:#89898a}
+li button:hover{color:#c53b23;background:#fff0eb}
+#empty{text-align:center;padding:35px 0 43px}
+#plane{width:192px;max-width:85%}
+h2{font-size:21px;letter-spacing:-.025em;margin:10px 0 6px}
+p{margin:0;color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);padding:20px 0 23px;gap:16px;color:var(--muted);font-size:14px}
+progress{appearance:none;flex:1;min-width:0;height:7px;border:0;border-radius:8px;overflow:hidden;background:#efeee9;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:#efeee9}
+progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;gap:22px;padding:15px 20px;border-radius:15px;width:max-content;max-width:96%;font-size:14px}
+#toast button{color:#ffac91}
+[hidden]{display:none!important}
+#warning{color:#9e331a;margin-top:12px}
+@media(max-width:540px){
+section{padding:16px 15px 0;border-radius:20px}
+header{padding:0 4px 20px}
+form button{width:51px;padding:0}form button span{display:none}
+nav{gap:16px;margin-top:8px}nav button{font-size:13px;gap:4px}
+time,footer{font-size:13px}input[type=text]{padding:0 11px}
+#sun{width:21%}#empty{padding:32px 0}
+}
+</style>
+<main>
+<header>
+<div>
+<time><svg width="19" height="19" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2"/></svg><span id="dateText"></span></time>
+<h1>Список задач</h1>
+</div>
+<svg id="sun" viewBox="0 0 130 116" aria-hidden="true">
+<path d="M64 13V3m27 17 6-10m11 28 11-5m-8 29 13 1m-21 22 9 8m-31 6 4 11m-30-10-3 11M32 89l-9 9M19 68 6 71m13-27L7 40m30-18-8-10"/>
+<path fill="#ffda66" d="M64 21C116 19 119 92 66 94 13 97 14 23 64 21Z"/>
+<path stroke-width="5" d="M52 48v6m23-6v6"/>
+<path d="M52 66q12 16 24-1"/>
+<path stroke="#ff9667" stroke-width="6" d="M40 61h5m38 0h5"/>
+</svg>
+</header>
+<section aria-label="Задачи">
+<form>
+<input id="entry" type="text" aria-label="Новая задача" placeholder="Что нужно сделать?" maxlength="500" required autocomplete="off">
+<button aria-label="Добавить задачу"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor"><path d="M5 12h14M12 5v14"/></svg><span>Добавить</span></button>
+</form>
+<p id="warning" role="alert" hidden>Браузер не может сохранить изменения. Проверьте доступ к локальному хранилищу.</p>
+<nav aria-label="Фильтр задач">
+<button aria-pressed="true">Все <span id="count">0</span></button>
+<button aria-pressed="false">Активные</button>
+<button aria-pressed="false">Выполненные</button>
+</nav>
+<ul></ul>
+<div id="empty">
+<svg id="plane" viewBox="0 0 200 104" aria-hidden="true">
+<path stroke="#aaa6a0" stroke-dasharray="4 5" d="M5 76c43 22 74-23 49-20S55 117 107 67"/>
+<g stroke-width="2.3" stroke-linejoin="round">
+<path fill="#ff926e" d="M78 40 170 12 141 81 116 62 103 75 99 53Z"/>
+<path fill="#fff1d2" d="m99 53 71-41-60 46-7 17Z"/>
+<path fill="#ff6848" d="m110 58 60-46-29 69Z"/>
+</g>
+<path stroke="#e6a22a" d="M55 19v14m-7-7h14m119 35v10m-5-5h10"/>
+<circle cx="33" cy="45" r="2" fill="#ff7956" stroke="none"/>
+</svg>
+<h2></h2><p id="hint"></p>
+</div>
+<footer><span id="status" role="status"></span><progress aria-label="Выполнено" value="0" max="1"></progress></footer>
+</section>
+</main>
+<div id="toast" hidden><span role="status">Задача удалена</span><button>Отменить</button></div>
+<template>
+<li><label><input type="checkbox"><span></span></label>
+<button><svg width="19" height="19" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13q0 2 2 2h8q2 0 2-2l1-13M10 10v7m4-7v7"/></svg></button></li>
+</template>
+<script>
+const $ = selector => document.querySelector(selector);
+const tabs = [...document.querySelectorAll('nav button')];
+const key = 'todo-list.ru.v1';
+let tasks = [], filter = 0, timer;
+function updateDate(){
+  const date = new Date().toLocaleDateString('ru-RU',{weekday:'long',month:'long',day:'numeric'});
+  $('#dateText').textContent = date[0].toUpperCase()+date.slice(1);
+}
+updateDate();
+setInterval(updateDate,60000);
+try {
+  tasks = JSON.parse(localStorage.getItem(key) || '[]');
+  if (!Array.isArray(tasks) || !tasks.every(t=>typeof t?.text==='string' && typeof t.done==='boolean')) throw Error();
+} catch {
+  tasks = [];
+  $('#warning').hidden = false;
+}
+function save(){
+  try {
+    localStorage.setItem(key,JSON.stringify(tasks));
+    $('#warning').hidden = true;
+  } catch { $('#warning').hidden = false }
+  render();
+}
+function removeTask(task){
+  const index = tasks.indexOf(task);
+  tasks.splice(index,1);
+  save();
+  clearTimeout(timer);
+  $('#toast').hidden = false;
+  $('#toast button').onclick = () => {
+    tasks.splice(index,0,task);
+    $('#toast').hidden = true;
+    save();
+  };
+  timer = setTimeout(()=>$('#toast').hidden=true,6000);
+}
+function render(){
+  const list = $('ul');
+  list.replaceChildren();
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===filter));
+  const done = tasks.filter(task=>task.done).length;
+  $('#count').textContent = tasks.length;
+  $('#status').textContent = 'Выполнено '+done+' из '+tasks.length;
+  $('progress').max = tasks.length || 1;
+  $('progress').value = done;
+  for (const task of tasks){
+    if (filter && task.done !== (filter===2)) continue;
+    const row = $('template').content.firstElementChild.cloneNode(true);
+    row.querySelector('span').textContent = task.text;
+    const box = row.querySelector('input');
+    box.checked = task.done;
+    box.onchange = () => {
+      const index = [...list.children].indexOf(row);
+      task.done = box.checked;
+      save();
+      const next = list.children[index] || list.lastElementChild;
+      (next?.querySelector('input') || tabs[filter]).focus({preventScroll:true});
+    };
+    const button = row.querySelector('button');
+    button.setAttribute('aria-label','Удалить задачу «'+task.text+'»');
+    button.title = 'Удалить';
+    button.onclick = ()=>removeTask(task);
+    list.append(row);
+  }
+  $('#empty').hidden = !!list.childElementCount;
+  $('h2').textContent = ['Пока нет задач','Все задачи выполнены!','Пока нет выполненных задач'][tasks.length ? filter : 0];
+  $('#hint').textContent = ['Добавьте первую задачу в поле выше.','Можно немного отдохнуть.','Отметьте готовую задачу галочкой.'][tasks.length ? filter : 0];
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>{filter=i;render()});
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const input = $('#entry');
+  const text = input.value.trim();
+  input.value = '';
+  input.focus();
+  if (!text) return;
+  tasks.unshift({text,done:false});
+  filter = 0;
+  save();
+};
+render();
+</script>
+</html>
